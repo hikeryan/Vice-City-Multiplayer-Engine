@@ -1,0 +1,35 @@
+name: WebAssembly Compiler Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Install Emscripten
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git
+          cd emsdk
+          ./emsdk install 3.1.64
+          ./emsdk activate 3.1.64
+
+      - name: Compile test
+        run: |
+          source emsdk/emsdk_env.sh
+          echo 'int main() { return 0; }' > test.cpp
+          emcc test.cpp -o test.js
+          ls -lh test.wasm test.js
+
+      - name: Upload compiled files
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasm-test
+          path: |
+            test.js
+            test.wasm
