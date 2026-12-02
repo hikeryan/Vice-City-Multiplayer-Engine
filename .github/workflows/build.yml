@@ -15,9 +15,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract fixed source package
+      - name: Extract V4 source package
         run: |
-          unzip -q Vice-City-Build-fixed.zip -d Vice-City-Build || [ "$?" -eq 1 ]
+          unzip -q Vice-City-Build-v4.zip -d Vice-City-Build || [ "$?" -eq 1 ]
 
       - name: Fix file permissions
         run: |
@@ -31,11 +31,14 @@ jobs:
           rm -rf vc-online-main/build
           rm -rf vc-online-main/web/dist
 
-      - name: Verify audio fixes
+      - name: Verify all four audio fixes
         run: |
-          grep -nF 'trackPos = m_aTracks[i].m_nLength ?' "Vice-City-Build/reVC-miami(1)/src/audio/MusicManager.cpp"
-          grep -nF 'm_nPosition = m_aTracks[i].m_nLength ?' "Vice-City-Build/reVC-miami(1)/src/audio/MusicManager.cpp"
-          grep -nF 'pos != -1 && m_aTracks[station].m_nLength' "Vice-City-Build/reVC-miami(1)/src/audio/MusicManager.cpp"
+          FILE="Vice-City-Build/reVC-miami(1)/src/audio/MusicManager.cpp"
+          grep -nF 'trackPos = m_aTracks[i].m_nLength ?' "$FILE"
+          grep -nF 'm_nPosition = m_aTracks[i].m_nLength ?' "$FILE"
+          grep -nF 'pos != -1 && m_aTracks[station].m_nLength' "$FILE"
+          grep -nF 'pos = m_aTracks[track].m_nLength ?' "$FILE"
+          echo "ALL FOUR FIXES VERIFIED"
 
       - name: Install Emscripten
         run: |
@@ -44,7 +47,7 @@ jobs:
           ./emsdk install 6.0.13
           ./emsdk activate 6.0.13
 
-      - name: Compile clean debug engine
+      - name: Compile V4 debug engine
         run: |
           export EMSDK="$GITHUB_WORKSPACE/emsdk"
           export JOBS=2
@@ -52,9 +55,9 @@ jobs:
           cd Vice-City-Build
           bash vc-online-main/build.sh "$PWD/reVC-miami(1)"
 
-      - name: Upload compiled engine
+      - name: Upload V4 engine
         uses: actions/upload-artifact@v4
         with:
-          name: Vice-City-Multiplayer-Debug
+          name: Vice-City-Multiplayer-V4
           path: Vice-City-Build/vc-online-main/web/dist/
           if-no-files-found: error
