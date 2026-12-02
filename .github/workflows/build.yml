@@ -16,8 +16,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract source package
-        run: unzip -q Vice-City-Build.zip
+      - name: Extract fixed source package
+        run: unzip -q Vice-City-Build-fixed.zip -d Vice-City-Build
 
       - name: Install Emscripten
         run: |
@@ -26,7 +26,7 @@ jobs:
           ./emsdk install 6.0.13
           ./emsdk activate 6.0.13
 
-      - name: Compile multiplayer engine
+      - name: Compile fixed engine
         run: |
           export EMSDK="$GITHUB_WORKSPACE/emsdk"
           export JOBS=2
@@ -36,6 +36,6 @@ jobs:
       - name: Upload compiled engine
         uses: actions/upload-artifact@v4
         with:
-          name: Vice-City-Multiplayer
+          name: Vice-City-Multiplayer-Fixed
           path: Vice-City-Build/vc-online-main/web/dist/
           if-no-files-found: error
