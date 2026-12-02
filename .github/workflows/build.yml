@@ -16,8 +16,8 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/emscripten-core/emsdk.git
           cd emsdk
-          ./emsdk install 3.1.64
-          ./emsdk activate 3.1.64
+          ./emsdk install 6.0.13
+          ./emsdk activate 6.0.13
 
       - name: Compile test
         run: |
