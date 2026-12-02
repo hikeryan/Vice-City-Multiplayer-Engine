@@ -1,4 +1,3 @@
-
 name: Vice City Multiplayer Engine
 
 on:
@@ -23,8 +22,20 @@ jobs:
       - name: Fix file permissions
         run: |
           chmod -R u+rwX Vice-City-Build
-          test -f Vice-City-Build/vc-online-main/build.sh
-          test -f "Vice-City-Build/reVC-miami(1)/src/audio/MusicManager.cpp"
+
+      - name: Remove old compiled files
+        run: |
+          cd Vice-City-Build
+          rm -rf "reVC-miami(1)/build"
+          rm -rf "reVC-miami(1)/web/dist"
+          rm -rf vc-online-main/build
+          rm -rf vc-online-main/web/dist
+
+      - name: Verify audio fixes
+        run: |
+          grep -nF 'trackPos = m_aTracks[i].m_nLength ?' "Vice-City-Build/reVC-miami(1)/src/audio/MusicManager.cpp"
+          grep -nF 'm_nPosition = m_aTracks[i].m_nLength ?' "Vice-City-Build/reVC-miami(1)/src/audio/MusicManager.cpp"
+          grep -nF 'pos != -1 && m_aTracks[station].m_nLength' "Vice-City-Build/reVC-miami(1)/src/audio/MusicManager.cpp"
 
       - name: Install Emscripten
         run: |
@@ -33,16 +44,17 @@ jobs:
           ./emsdk install 6.0.13
           ./emsdk activate 6.0.13
 
-      - name: Compile fixed engine
+      - name: Compile clean debug engine
         run: |
           export EMSDK="$GITHUB_WORKSPACE/emsdk"
           export JOBS=2
+          export WEB_DEBUG=1
           cd Vice-City-Build
           bash vc-online-main/build.sh "$PWD/reVC-miami(1)"
 
       - name: Upload compiled engine
         uses: actions/upload-artifact@v4
         with:
-          name: Vice-City-Multiplayer-Fixed
+          name: Vice-City-Multiplayer-Debug
           path: Vice-City-Build/vc-online-main/web/dist/
           if-no-files-found: error
