@@ -1,4 +1,5 @@
-name: WebAssembly Compiler Test
+
+name: Vice City Multiplayer Engine
 
 on:
   workflow_dispatch:
@@ -9,27 +10,32 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 90
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract source package
+        run: unzip -q Vice-City-Build.zip
+
       - name: Install Emscripten
         run: |
-          git clone --depth 1 https://github.com/emscripten-core/emsdk.git
+          git clone https://github.com/emscripten-core/emsdk.git
           cd emsdk
           ./emsdk install 6.0.13
           ./emsdk activate 6.0.13
 
-      - name: Compile test
+      - name: Compile multiplayer engine
         run: |
-          source emsdk/emsdk_env.sh
-          echo 'int main() { return 0; }' > test.cpp
-          emcc test.cpp -o test.js
-          ls -lh test.wasm test.js
+          export EMSDK="$GITHUB_WORKSPACE/emsdk"
+          export JOBS=2
+          cd Vice-City-Build
+          bash vc-online-main/build.sh "$PWD/reVC-miami(1)"
 
-      - name: Upload compiled files
+      - name: Upload compiled engine
         uses: actions/upload-artifact@v4
         with:
-          name: wasm-test
-          path: |
-            test.js
-            test.wasm
+          name: Vice-City-Multiplayer
+          path: Vice-City-Build/vc-online-main/web/dist/
+          if-no-files-found: error
