@@ -19,6 +19,10 @@ jobs:
       - name: Extract fixed source package
         run: |
           unzip -q Vice-City-Build-fixed.zip -d Vice-City-Build || [ "$?" -eq 1 ]
+
+      - name: Fix file permissions
+        run: |
+          chmod -R u+rwX Vice-City-Build
           test -f Vice-City-Build/vc-online-main/build.sh
           test -f "Vice-City-Build/reVC-miami(1)/src/audio/MusicManager.cpp"
 
