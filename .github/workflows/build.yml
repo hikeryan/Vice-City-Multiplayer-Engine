@@ -16,7 +16,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-           - name: Extract fixed source package
+      - name: Extract fixed source package
         run: |
           unzip -q Vice-City-Build-fixed.zip -d Vice-City-Build || [ "$?" -eq 1 ]
           test -f Vice-City-Build/vc-online-main/build.sh
